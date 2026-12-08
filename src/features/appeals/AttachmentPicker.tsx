@@ -73,15 +73,17 @@ export function AttachmentPicker({ value, onChange }: AttachmentPickerProps) {
         }}
       />
       {errors.length > 0 ? (
-        <Alert
-          theme="error"
-          className="attachment-picker__error"
+        <div role="alert" aria-live="assertive">
+          <Alert
+            theme="error"
+            className="attachment-picker__error"
           message={errors.map((item) => (
             <div key={item} data-testid="attachment-error">
               {item}
             </div>
           ))}
         />
+        </div>
       ) : null}
       {value.length > 0 ? (
         <ul className="attachment-picker__list" data-testid="attachment-list">

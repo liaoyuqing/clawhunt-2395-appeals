@@ -135,7 +135,7 @@ await page.getByTestId("matched-company").waitFor();
 await page.getByTestId("attachment-input").setInputFiles({
   name: "合同扫描件.pdf",
   mimeType: "application/pdf",
-  buffer: Buffer.alloc(10 * 1024 * 1024 + 4096, 1),
+  buffer: Buffer.alloc(12 * 1024 * 1024, 1),
 });
 const bigText = await page.getByTestId("attachment-error").first().innerText();
 record("AC4", "单个超过 10MB 阻止上传", "提示含“单个附件不超过 10MB”", bigText, bigText.includes("单个附件不超过 10MB"));

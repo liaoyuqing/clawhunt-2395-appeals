@@ -64,9 +64,11 @@ export function DecisionDrawer({ appeal, actor, api, onClose, onDecided }: Decis
 
   const footer = appeal ? (
     <div className="drawer-footer">
-      {error ? (
-        <Alert theme="error" message={error} data-testid="opinion-error" className="drawer-footer__error" />
-      ) : null}
+      <div role="alert" aria-live="assertive">
+        {error ? (
+          <Alert theme="error" message={error} data-testid="opinion-error" className="drawer-footer__error" />
+        ) : null}
+      </div>
       <div className="drawer-footer__actions">
         <Button theme="default" variant="text" onClick={onClose} data-testid="btn-cancel">
           取消
