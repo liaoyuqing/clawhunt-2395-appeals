@@ -41,7 +41,7 @@ npm run shots        # 构建后由脚本起静态服务器，截取 docs/screen
 - 页面在 `index.html` 里用 meta 声明 CSP：`default-src 'self'`、`script-src 'self'`、`style-src 'self' 'unsafe-inline'`（TDesign 需要内联样式）、`img-src 'self' data: blob:`（附件预览用对象 URL）、`connect-src 'self' ws: wss:`（开发期 HMR 用）、`object-src 'none'`；`frame-ancestors` 只能由响应头下发（写进 meta 会被浏览器忽略并告警），需要防嵌站的部署在网关加 `Content-Security-Policy: frame-ancestors 'none'`，其余指令可沿用这条 meta。
 - 前端校验只做即时反馈：附件数量、单个体积、类型白名单与 20 字证据下限在浏览器侧拦截，**真正的准入必须由网关复验**（mock 里 400/409/403 的分支演示了服务端应有的行为，见 `src/api/mock/mockApi.ts`）。
 - 裁决意见、附件错误提示放在 `role="alert" aria-live="assertive"` 容器内，状态变化会被读屏播报；禁用按钮同时写 `disabled` 与 `aria-disabled`（TDesign 的禁用按钮渲染成 `div`，只写 `disabled` 属性读屏与测试都会漏判）。
-- 操作人来自 `X-Actor_Id`，前端不作为可信来源；接入真实鉴权后由网关注入并校验。
+- 操作人来自 `X-Actor_Id`，前端不作为可信来源；mock 侧另有签发身份表 `SERVER_ACTOR_ROLES`（`U-1001` 顾问 / `U-2001` 主管 / `U-3001` 会所负责人），三个写接口入口先 `resolveActor()`：未知 id 401、自称角色与签发角色不一致 403；页面 `role` 参数只决定渲染哪个视角，不构成授权。接入真实鉴权后由网关注入并校验。
 ## 3. 接口对接
 
 `src/api/http/httpApi.ts` 是真实网关适配器，`src/api/mock/mockApi.ts` 是等价 mock，两者实现同一份 `AppealsApi` 契约（`src/api/contract.ts`）。设置 `VITE_API_BASE` 即切换到网关，删除则回到 mock；`VITE_MOCK_LATENCY` 控制 mock 延迟（默认 280ms）。

@@ -132,6 +132,32 @@ describe("mock 接口边界", () => {
     );
   });
 
+it("角色由 mock 侧签发身份决定：未知操作人 401、自称更高角色 403", async () => {
+    const api = createMockApi({ latency: 0 });
+    await expectApiError(
+      api.decideAppeal({
+        appealId: "AP-2401",
+        verdict: "kept",
+        opinion: "未知操作人不得裁决。",
+        actor: { id: "U-9999", name: "路人", role: "owner" },
+      }),
+      401,
+      "未知操作人",
+    );
+    await expectApiError(
+      api.decideAppeal({
+        appealId: "AP-2402",
+        verdict: "granted",
+        opinion: "断言自抬角色会被拒绝。",
+        actor: { id: "U-2001", name: "陆衡", role: "owner" },
+      }),
+      403,
+      "操作人角色与签发身份不一致",
+    );
+    const stillPending = await api.listPendingAppeals("collision");
+    expect(stillPending.some((item) => item.id === "AP-2402")).toBe(true);
+  });
+
   it("线索不存在返回 404", async () => {
     const api = createMockApi({ latency: 0 });
     expect(findLead("L-9999")).toBeUndefined();

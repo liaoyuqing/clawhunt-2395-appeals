@@ -12,6 +12,20 @@ export interface MockApiOptions {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** mock 侧的「签发身份表」：角色由 id 决定，客户端传来的 role 只作声明，不一致直接拒绝。 */
+const SERVER_ACTOR_ROLES: Record<string, Actor["role"]> = {
+  "U-1001": "advisor",
+  "U-2001": "supervisor",
+  "U-3001": "owner",
+};
+
+function resolveActor(actor: Actor): Actor {
+  const role = SERVER_ACTOR_ROLES[actor.id];
+  if (!role) throw new ApiError(401, "未知操作人");
+  if (role !== actor.role) throw new ApiError(403, "操作人角色与签发身份不一致");
+  return { ...actor, role };
+}
+
 /**
  * 内存 mock：行为对齐真实服务端的最小约束（证据字数、附件上限、状态机、权限、跨团队裁决）。
  * 前端禁用只是体验层，越权请求在这里会被 403/409 拒绝。
@@ -51,6 +65,7 @@ export function createMockApi(options: MockApiOptions = {}): AppealsApi {
 
     async createAppeal(input: CreateAppealInput): Promise<AppealRecord> {
       await wait(latency);
+      resolveActor(input.actor);
       const evidenceError = validateEvidence(input.evidence);
       if (evidenceError) throw new ApiError(400, evidenceError);
       if (input.attachments.length > MAX_ATTACHMENTS) {
@@ -88,6 +103,7 @@ export function createMockApi(options: MockApiOptions = {}): AppealsApi {
 
     async withdrawAppeal(appealId: string, actor: Actor): Promise<AppealRecord> {
       await wait(latency);
+      resolveActor(actor);
       const appeal = findAppeal(appealId);
       if (appeal.initiatorName !== actor.name) throw new ApiError(403, "只能撤回本人发起的申诉");
       if (appeal.status !== "pending") throw new ApiError(409, "仅待裁决的申诉可以撤回");
@@ -96,6 +112,7 @@ export function createMockApi(options: MockApiOptions = {}): AppealsApi {
 
     async decideAppeal(input: DecideAppealInput): Promise<AppealRecord> {
       await wait(latency);
+      resolveActor(input.actor);
       const appeal = findAppeal(input.appealId);
       if (appeal.status !== "pending") throw new ApiError(409, "该申诉已裁决，不能重复提交");
       if (input.actor.role === "advisor") throw new ApiError(403, "顾问无权裁决申诉");

@@ -1,6 +1,6 @@
-# 验收状态日志（生成时间 2026-12-08T17:01:24.102Z）
+# 验收状态日志（生成时间 2026-12-08T17:05:29.814Z）
 # 命令：npm run verify（vitest run --reporter=json + scripts/ac-report.mjs）
-# 汇总：用例 41 个，通过 41 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=11 补充=12
+# 汇总：用例 42 个，通过 42 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=11 补充=13
 AC|检查项|用例|期望|实测|结果|证据文件
 范围|工作台外壳 顾问视角默认渲染我发起的列表|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|工作台外壳 切换主管视角后进入待裁决并保留两个 Tab|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
@@ -20,6 +20,7 @@ AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边�
 补充|mock 接口边界 非本人或非待裁决的撤回请求被拒绝|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 主管裁决跨团队申诉被 403 拒绝，会所负责人可以裁决|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 裁决意见不足 10 字返回 400，重复裁决返回 409|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 角色由 mock 侧签发身份决定：未知操作人 401、自称更高角色 403|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 线索不存在返回 404|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 范围|顾问视角 · 我发起的 列表展示企业名、发起时间、状态与裁决意见|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|顾问视角 · 我发起的 待裁决记录可撤回，撤回后状态变为已撤回且按钮消失|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
