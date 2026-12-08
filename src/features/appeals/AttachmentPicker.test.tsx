@@ -93,8 +93,12 @@ describe("AttachmentPicker（AC4：附件数量与大小限制）", () => {
         ]),
       },
     });
-    expect(screen.getByTestId("attachment-error")).toHaveTextContent("最多上传 5 个附件");
+    const error = screen.getByTestId("attachment-error");
+    expect(error).toHaveTextContent("最多上传 5 个附件，当前已有 4 个，本次选择 2 个");
+    expect(error.closest("[role='alert']")).not.toBeNull();
+    expect(error.closest("[aria-live='assertive']")).not.toBeNull();
     expect(screen.getByTestId("accepted-count")).toHaveTextContent("4");
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
 });
 
