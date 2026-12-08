@@ -36,7 +36,11 @@ npm run shots        # 构建后由脚本起静态服务器，截取 docs/screen
 | 裁决 | 未填 10 字意见禁用「确认裁决」；负责人视角只读 | 校验角色（仅主管与会所负责人）、意见长度与状态机（同一单只能裁决一次） |
 | 数据范围 | 列表查询只带 `scope=mine` | 按会话的 org/site 过滤，未授权返回空集或 403 |
 
-CSP 见 `index.html`：`default-src 'self'`、`object-src 'none'`、`base-uri 'self'`、`form-action 'self'`；`img-src` 允许 `blob:` 仅用于本机选中文件的缩略图预览（不加载任何远端内容），组件在移除附件与卸载时调用 `URL.revokeObjectURL` 释放。生产建议由网关以响应头下发 CSP（`frame-ancestors` 只能在响应头里生效）。
+CSP 分两处：`index.html` 的 meta 覆盖可加载资源类指令（`default-src 'self'`、`object-src 'none'`、`base-uri 'self'`、`form-action 'self'`；`img-src` 允许 `blob:` 仅用于本机选中文件的缩略图预览，组件在移除附件与卸载时调用 `URL.revokeObjectURL` 释放）；`sandbox` 与 `frame-ancestors` 按规范只能在响应头下发（MDN：sandbox 指令在 meta 中不被支持），因此 `vite.config.ts` 的预览服务器在每个响应上带出完整策略，含 `sandbox allow-scripts allow-forms allow-modals allow-popups allow-same-origin` 与 `frame-ancestors 'none'`，生产部署由网关下发同一份响应头。
+
+生产部署：静态站点托管在客户自有云上，静态仓库自身无法下发响应头，因此随仓库交付 `deploy/nginx-csp.conf`（nginx / 网关片段，`add_header ... always` 让错误响应也带该头），由运维在静态站点响应上带出，内容与 `vite.config.ts` 的 `CSP_HEADER` 逐字一致；`npm run selftest` 会校验该文件存在、含 `sandbox` 与 `frame-ancestors 'none'`、且不含 `unsafe-eval`。
+
+`sandbox` 带 `allow-same-origin` 的取舍与补偿控制：页面用会话 Cookie 鉴权（请求 `credentials: "include"`），去掉该项会让文档变成不透明源、Cookie 不再随请求发送，页面直接不可用。该取舍的剩余风险由两道补偿控制兜住：其一，会话 Cookie 由网关设置成 `HttpOnly; Secure; SameSite=Strict`，HttpOnly 使脚本读不到 `document.cookie`；其二，本工程前端不使用 `localStorage` / `sessionStorage` / `indexedDB` / `document.cookie`（全仓 grep 无命中），XSS 即使注入成功也没有凭据可外泄。`object-src 'none'`、`base-uri 'self'`、`form-action 'self'` 另封住插件、base 标签与表单动作三类注入面。
 
 内置 mock 只在开发态或显式 `VITE_ALLOW_MOCK=1` 时启用，且按**服务端签发的身份表**校验操作人（未知 id 401、角色与签发身份不符 403）；生产构建缺 `VITE_API_BASE` 直接抛错，不会让演示数据冒充真实接口。
 ## 2. 页面行为
@@ -53,7 +57,7 @@ CSP 见 `index.html`：`default-src 'self'`、`object-src 'none'`、`base-uri 's
 
 ## 3. 安全与部署约定
 
-- 页面在 `index.html` 里用 meta 声明 CSP：`default-src 'self'`、`script-src 'self'`、`style-src 'self' 'unsafe-inline'`（TDesign 需要内联样式）、`img-src 'self' data: blob:`（附件预览用对象 URL）、`connect-src 'self' ws: wss:`（开发期 HMR 用）、`object-src 'none'`；`frame-ancestors` 只能由响应头下发（写进 meta 会被浏览器忽略并告警），需要防嵌站的部署在网关加 `Content-Security-Policy: frame-ancestors 'none'`，其余指令可沿用这条 meta。
+- 页面在 `index.html` 里用 meta 声明 CSP：`default-src 'self'`、`script-src 'self'`、`style-src 'self' 'unsafe-inline'`（TDesign 需要内联样式）、`img-src 'self' data: blob:`（附件预览用对象 URL）、`connect-src 'self' ws: wss:`（开发期 HMR 用）、`object-src 'none'`；`sandbox` 与 `frame-ancestors` 写进 meta 会被浏览器忽略，改由 `vite.config.ts` 的预览中间件以响应头下发完整策略：`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; sandbox allow-scripts allow-forms allow-modals allow-popups allow-same-origin`。页面依赖会话 Cookie，故 sandbox 必须带 `allow-same-origin`；若部署改用令牌头鉴权，可去掉该项获得更严格的隔离。
 - 前端校验只做即时反馈：附件数量、单个体积、类型白名单与 20 字证据下限在浏览器侧拦截，**真正的准入必须由网关复验**（mock 里 400/409/403 的分支演示了服务端应有的行为，见 `src/api/mock/mockApi.ts`）。
 - 裁决意见、附件错误提示放在 `role="alert" aria-live="assertive"` 容器内，状态变化会被读屏播报；禁用按钮同时写 `disabled` 与 `aria-disabled`（TDesign 的禁用按钮渲染成 `div`，只写 `disabled` 属性读屏与测试都会漏判）。
 - 操作人来自 `X-Actor_Id`，前端不作为可信来源；mock 侧另有签发身份表 `SERVER_ACTOR_ROLES`（`U-1001` 顾问 / `U-2001` 主管 / `U-3001` 会所负责人），三个写接口入口先 `resolveActor()`：未知 id 401、自称角色与签发角色不一致 403；页面 `role` 参数只决定渲染哪个视角，不构成授权。接入真实鉴权后由网关注入并校验。
@@ -91,7 +95,7 @@ mock 预置 6 条申诉：同团队且申诉方报备更早（AP-2401）、跨�
 | AC3 | 跨团队申诉主管视角禁用 + 提示 | `DecisionDrawer.test.tsx` 断言 `cross-team-readonly` 与按钮 `aria-disabled`、`docs/screenshots/08-ac3-cross-team-readonly.png`、`09-owner-cross-team-enabled.png` |
 | AC4 | 附件超 5 个或单个超 10MB 阻止 | `validation.test.ts` + `AttachmentPicker.test.tsx`、`docs/screenshots/03-ac4-attachment-over-limit.png`、`04-ac4-attachment-too-large.png` |
 
-`npm run verify` 会把每条用例按 AC 归类写入 `docs/checks/ac-states.log`；`npm run shots` 把浏览器断言与截图字节数写入 `docs/checks/screenshots.log`。
+`npm run verify` 会把每条用例按 AC 归类写入 `docs/checks/ac-states.log`；`npm run shots` 把浏览器断言与截图字节数写入 `docs/checks/screenshots.log`。`npm run selftest` 是不联网、不起服务的离线自检（CSP 策略 + mock 种子 + 核心用例），一条命令复现验收断言，结果直接打印在终端。
 
 ## 6. 目录结构
 
@@ -102,7 +106,7 @@ src/
   features/appeals/  列表、表单、附件选择、裁决抽屉与两个视角
   app/App.tsx     工作台外壳与视角切换
   test/           setup、工厂与组件测试
-scripts/          screenshots.mjs 截图与断言、ac-report.mjs 验收日志
+scripts/          screenshots.mjs 截图与断言、ac-report.mjs 验收日志、selftest.mjs 离线自检
 docs/             screenshots/ 截图、checks/ 断言日志
 ```
 

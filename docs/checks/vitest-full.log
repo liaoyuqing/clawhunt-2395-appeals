@@ -1,0 +1,24 @@
+
+ RUN  v2.1.8 E:/AI接单/Clawhunt/delivery/work/2395/repo-10
+
+ ✓ src/api/http/httpApi.test.ts (2 tests) 18ms
+ ✓ src/domain/validation.test.ts (8 tests) 16ms
+ ✓ src/api/mock/mockApi.test.ts (9 tests) 176ms
+ ✓ src/features/appeals/AttachmentPicker.test.tsx (5 tests) 264ms
+ ✓ src/features/appeals/AttachmentPicker.blob.test.tsx (2 tests) 330ms
+ ✓ src/app/App.test.tsx (3 tests) 521ms
+ ✓ src/features/appeals/AdvisorView.test.tsx (4 tests) 741ms
+   ✓ 顾问视角 · 我发起的 > 待裁决记录可撤回，撤回后状态变为已撤回且按钮消失 535ms
+ ✓ src/features/appeals/AppealForm.test.tsx (3 tests) 1777ms
+   ✓ 发起申诉表单 > 证据说明不足 20 字时无法提交 358ms
+   ✓ 发起申诉表单 > 证据说明满 20 字后提交成功并回调 1224ms
+ ✓ src/features/appeals/DecisionDrawer.test.tsx (10 tests) 2306ms
+   ✓ 裁决抽屉 · 维持原归属需意见（AC2） > 意见只有 9 字时仍被拒绝 362ms
+   ✓ 裁决抽屉 · 维持原归属需意见（AC2） > 填写 10 字以上意见后维持原归属可以提交 718ms
+   ✓ 裁决抽屉 · 维持原归属需意见（AC2） > 判给申诉人同样需要 10 字意见，不足时无法提交 557ms
+
+ Test Files  9 passed (9)
+      Tests  46 passed (46)
+   Start at  02:58:32
+   Duration  33.34s (transform 10.26s, setup 9.14s, collect 136.79s, tests 6.15s, environment 20.95s, prepare 2.45s)
+

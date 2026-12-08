@@ -114,6 +114,10 @@ describe("mock 接口边界", () => {
       api.decideAppeal({ appealId: "AP-2401", verdict: "kept", opinion: "同意维持", actor: ACTORS.supervisor }),
       400,
     );
+    await expectApiError(
+      api.decideAppeal({ appealId: "AP-2401", verdict: "granted", opinion: "同意判给", actor: ACTORS.supervisor }),
+      400,
+    );
     const decided = await api.decideAppeal({
       appealId: "AP-2401",
       verdict: "kept",
@@ -173,4 +177,3 @@ it("角色由 mock 侧签发身份决定：未知操作人 401、自称更高角
     );
   });
 });
-

@@ -42,8 +42,9 @@ export function DecisionDrawer({ appeal, actor, api, onClose, onDecided }: Decis
 
   const submit = async (verdict: Verdict) => {
     if (!appeal || readOnly || submitting) return;
-    // 工单 AC2 只对「维持原归属」设 10 字意见下限；判给申诉人可不填意见
-    const needsOpinion = verdict === "kept";
+    // 工单要求「判给申诉人」与「维持原归属」都要填写不少于 10 字意见；
+    // 疑似重复的两个抽查动作（确认不同企业 / 合并为同一线索）不属于裁决，不在此列。
+    const needsOpinion = verdict === "granted" || verdict === "kept";
     if (needsOpinion) {
       const opinionError = validateOpinion(opinion);
       if (opinionError) {
@@ -191,7 +192,7 @@ export function DecisionDrawer({ appeal, actor, api, onClose, onDecided }: Decis
           </section>
           <section className="appeal-opinion">
             <label htmlFor="appeal-opinion-input">
-              {isDuplicate ? "抽查说明（可选）" : "裁决意见"}（不少于 {OPINION_MIN_CHARS} 字）
+              {isDuplicate ? "抽查说明（可选）" : `裁决意见（不少于 ${OPINION_MIN_CHARS} 字）`}
             </label>
             <Textarea
               id="appeal-opinion-input"
@@ -200,7 +201,9 @@ export function DecisionDrawer({ appeal, actor, api, onClose, onDecided }: Decis
                 setOpinion(String(value));
                 setError(null);
               }}
-              placeholder={`请填写不少于 ${OPINION_MIN_CHARS} 字的裁决意见`}
+              placeholder={
+                isDuplicate ? "可填写抽查说明（可选）" : `请填写不少于 ${OPINION_MIN_CHARS} 字的裁决意见`
+              }
               autosize={{ minRows: 3, maxRows: 5 }}
               disabled={readOnly || submitting}
               aria-disabled={readOnly || submitting}
@@ -215,4 +218,3 @@ export function DecisionDrawer({ appeal, actor, api, onClose, onDecided }: Decis
     </Drawer>
   );
 }
-

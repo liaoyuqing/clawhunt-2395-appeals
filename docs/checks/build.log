@@ -1,0 +1,13 @@
+
+> clawhunt-2395-sales-appeals@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 3665 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:   0.44 kB
+dist/assets/index-CIGeOgrM.css  123.52 kB │ gzip:  14.30 kB
+dist/assets/index-DjqXkp_W.js   350.29 kB │ gzip: 111.37 kB
+✓ built in 26.06s

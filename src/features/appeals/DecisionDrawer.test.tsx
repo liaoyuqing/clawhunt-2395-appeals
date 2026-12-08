@@ -87,14 +87,18 @@ describe("裁决抽屉 · 维持原归属需意见（AC2）", () => {
     expect(onDecided.mock.calls[0][0].status).toBe("kept");
   });
 
-  it("判给申诉人不填意见也能提交（工单只对维持原归属设意见下限）", async () => {
+  it("判给申诉人同样需要 10 字意见，不足时无法提交", async () => {
     const { api, onDecided } = setup("AP-2401");
     const decide = vi.spyOn(api, "decideAppeal");
     await userEvent.click(await screen.findByTestId("btn-grant"));
+    expect(decide).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("opinion-error")).toHaveTextContent("裁决意见不少于 10 字，当前 0 字");
+    await userEvent.type(screen.getByRole("textbox"), "申诉人报备在先且材料一致，判给申诉人。");
+    await userEvent.click(screen.getByTestId("btn-grant"));
     await waitFor(() => expect(decide).toHaveBeenCalledTimes(1));
     expect(decide.mock.calls[0][0]).toMatchObject({ appealId: "AP-2401", verdict: "granted" });
-    expect(screen.queryByTestId("opinion-error")).toBeNull();
     await waitFor(() => expect(onDecided).toHaveBeenCalled());
+    expect(onDecided.mock.calls[0][0].status).toBe("granted");
   });
 });
 
@@ -141,4 +145,3 @@ describe("裁决抽屉 · 疑似重复抽查", () => {
     await waitFor(() => expect(onDecided).toHaveBeenCalled());
   });
 });
-

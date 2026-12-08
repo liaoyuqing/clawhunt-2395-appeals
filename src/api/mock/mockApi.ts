@@ -119,7 +119,8 @@ export function createMockApi(options: MockApiOptions = {}): AppealsApi {
       if (input.actor.role === "supervisor" && appeal.crossTeam) {
         throw new ApiError(403, "跨团队申诉需会所负责人裁决");
       }
-      const needsOpinion = input.verdict === "kept";
+      // 「判给申诉人」与「维持原归属」都需不少于 10 字意见；疑似重复的两个动作不需意见。
+      const needsOpinion = input.verdict === "granted" || input.verdict === "kept";
       if (needsOpinion) {
         const opinionError = validateOpinion(input.opinion);
         if (opinionError) throw new ApiError(400, opinionError);
@@ -137,4 +138,3 @@ export function createMockApi(options: MockApiOptions = {}): AppealsApi {
     },
   };
 }
-

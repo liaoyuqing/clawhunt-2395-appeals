@@ -1,4 +1,4 @@
-# 验收状态日志（生成时间 2026-12-08T17:56:55.370Z）
+# 验收状态日志（生成时间 2026-12-08T19:00:14.309Z）
 # 命令：npm run verify（vitest run --reporter=json + scripts/ac-report.mjs）
 # 汇总：用例 46 个，通过 46 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=12 补充=16
 AC|检查项|用例|期望|实测|结果|证据文件
@@ -13,6 +13,8 @@ AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边�
 补充|checkAttachmentBatch 非图片/PDF 类型被拒绝|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|checkAttachmentBatch 已有 4 个时再选 2 个只收 1 个并提示未加入 1 个|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|checkAttachmentBatch 合法文件被接受并保持顺序|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|真实后端适配器只按会话鉴权 请求带会话 Cookie，且只带身份 id、不带任何角色字段|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|真实后端适配器只按会话鉴权 网关的 403 文案原样抛给界面，前端不自行放行|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 证据不足 20 字时返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 附件超过 5 个或单个超过 10MB 返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 同一对线索重复提交返回 409|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
@@ -22,8 +24,6 @@ AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边�
 补充|mock 接口边界 裁决意见不足 10 字返回 400，重复裁决返回 409|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 角色由 mock 侧签发身份决定：未知操作人 401、自称更高角色 403|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 线索不存在返回 404|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
-补充|真实后端适配器只按会话鉴权 请求带会话 Cookie，且只带身份 id、不带任何角色字段|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
-补充|真实后端适配器只按会话鉴权 网关的 403 文案原样抛给界面，前端不自行放行|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 范围|顾问视角 · 我发起的 列表展示企业名、发起时间、状态与裁决意见|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|顾问视角 · 我发起的 待裁决记录可撤回，撤回后状态变为已撤回且按钮消失|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|顾问视角 · 我发起的 已裁决记录不展示撤回入口|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
@@ -43,7 +43,7 @@ AC1|裁决抽屉 · 报备时间高亮（AC1） 被撞方报备更早时高亮�
 AC2|裁决抽屉 · 维持原归属需意见（AC2） 不填意见点维持原归属时无法提交并提示|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
 AC2|裁决抽屉 · 维持原归属需意见（AC2） 意见只有 9 字时仍被拒绝|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
 AC2|裁决抽屉 · 维持原归属需意见（AC2） 填写 10 字以上意见后维持原归属可以提交|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
-AC2|裁决抽屉 · 维持原归属需意见（AC2） 判给申诉人不填意见也能提交（工单只对维持原归属设意见下限）|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
+AC2|裁决抽屉 · 维持原归属需意见（AC2） 判给申诉人同样需要 10 字意见，不足时无法提交|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
 AC3|裁决抽屉 · 跨团队只读（AC3） 主管打开跨团队申诉时按钮禁用并提示需会所负责人裁决|src/features/appeals/DecisionDrawer.test.tsx|跨团队申诉在主管视角只读并提示需会所负责人裁决|用例通过|PASS|docs/screenshots/
 AC3|裁决抽屉 · 跨团队只读（AC3） 会所负责人对同一跨团队申诉可裁决|src/features/appeals/DecisionDrawer.test.tsx|跨团队申诉在主管视角只读并提示需会所负责人裁决|用例通过|PASS|docs/screenshots/
 AC3|裁决抽屉 · 跨团队只读（AC3） 同团队申诉在主管视角不出现只读提示|src/features/appeals/DecisionDrawer.test.tsx|跨团队申诉在主管视角只读并提示需会所负责人裁决|用例通过|PASS|docs/screenshots/
