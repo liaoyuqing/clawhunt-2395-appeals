@@ -1,0 +1,93 @@
+# 会员空间平台 · 撞单申诉提交与主管裁决（/sales/appeals）
+
+顾问在销售工作台提交撞单申诉（证据说明 + 附件），主管与会所负责人在「待裁决」页左右对比双方线索后裁决。工程为 React 18 + TypeScript + TDesign React + Vite，默认走内置 mock（可切成真实网关）。
+
+## 1. 快速开始
+
+```bash
+npm install          # Node 20+，依赖已锁版本
+npm run dev          # 开发服务器，默认 http://127.0.0.1:5173
+npm run build        # tsc --noEmit + vite build，产物在 dist/
+npm test             # 组件/单元测试（vitest + jsdom）
+npm run verify       # 测试 + 生成 docs/checks/ac-states.log
+npm run shots        # 构建后由脚本起静态服务器，截取 docs/screenshots/*.png 并断言
+```
+
+页面入口固定为 `/sales/appeals`，角色与初始状态通过 URL 参数切换（便于演示与截图）：
+
+| 参数 | 取值 | 说明 |
+| --- | --- | --- |
+| `role` | `advisor`（默认）/ `supervisor` / `owner` | 顾问视角 / 主管视角 / 会所负责人视角 |
+| `matched_lead_id` | 线索编号，如 `L-4101` | 打开「发起申诉」表单并自动带出被撞线索 |
+| `open` | 申诉单号，如 `AP-2401` | 直接打开该单的裁决抽屉 |
+| `tab` | `collision`（默认）/ `duplicate` | 待裁决页默认 Tab |
+
+示例：`/sales/appeals?role=supervisor&open=AP-2402`。
+
+## 2. 页面行为
+
+**顾问视角**：`我发起的` 列表展示被撞企业、本人线索、发起时间、状态（待裁决 / 已判给申请人 / 维持原归属 / 已撤回）与裁决意见；`待裁决` 行可撤回（二次确认），已终态只显示「已处理」。`发起申诉` 表单包含本人线索、被撞线索、证据说明（≥20 字）与附件（最多 5 个，图片或 PDF，单个 ≤10MB）；从新建线索页带 `matched_lead_id` 进入时自动带出被撞企业、对方报备时间、报备人、所属团队与阶段。
+
+**主管 / 会所负责人视角**：`待裁决` 分「撞单申诉」与「疑似重复抽查」两个 Tab。抽屉左右并排两张对比卡（报备时间、报备人、团队、阶段、最近 3 条跟进），报备时间较早的一方加高亮描边与「先报备」徽标；下方是申诉证据与附件预览（图片缩略图、PDF 卡片带大小）。
+
+| 单据类型 | 操作 | 约束 |
+| --- | --- | --- |
+| 撞单申诉 | 判给申请人 / 维持原归属 | 必须填写 ≥10 字裁决意见，否则提示且不提交 |
+| 疑似重复抽查 | 确认不同企业 / 合并为同一线索 | 同上 |
+| 跨团队申诉 | 主管视角只读 | 提示「跨团队申诉，需会所负责人裁决」，两枚按钮禁用；会所负责人可正常裁决 |
+
+## 3. 接口对接
+
+`src/api/http/httpApi.ts` 是真实网关适配器，`src/api/mock/mockApi.ts` 是等价 mock，两者实现同一份 `AppealsApi` 契约（`src/api/contract.ts`）。设置 `VITE_API_BASE` 即切换到网关，删除则回到 mock；`VITE_MOCK_LATENCY` 控制 mock 延迟（默认 280ms）。
+
+| 方法 | 路径 | 用途 | 关键字段 / 错误 |
+| --- | --- | --- | --- |
+| GET | `/sales/appeals?mine=1` | 我发起的申诉 | 返回 `Appeal[]` |
+| GET | `/sales/appeals/pending?kind=collision\|duplicate` | 待裁决列表 | 返回 `Appeal[]`，跨团队单带 `crossTeam` |
+| GET | `/sales/leads/pairs?leadId=` | 可申诉线索对 | 返回 `LeadPair[]`（用于表单下拉与自动带出） |
+| POST | `/sales/appeals` | 提交申诉 | `{ matchedLeadId, leadId, evidence, attachments[] }`；400 证据不足/附件超限，409 同一对线索重复申请 |
+| POST | `/sales/appeals/{id}/withdraw` | 撤回 | 仅 `pending` 可撤回，否则 400 |
+| POST | `/sales/appeals/{id}/decision` | 裁决 | `{ action, opinion, attachments[] }`；400 意见不足，403 越权或主管裁决跨团队单 |
+
+所有请求带 `X-Actor_Id`（当前操作人），错误统一为 `{ status, message }`，前端展示 `message`。
+
+## 4. 角色与 mock 数据
+
+| 角色 | 账号 | 能力 |
+| --- | --- | --- |
+| 顾问 | 林一舟 | 提交、查看本人申诉、撤回待裁决单 |
+| 主管 | 陆衡 | 裁决本团队申诉，查看跨团队单（只读） |
+| 会所负责人 | 沈岚 | 裁决全部申诉，含跨团队 |
+
+mock 预置 6 条申诉：同团队且申诉方报备更早（AP-2401）、跨团队且被撞方报备更早（AP-2402）、已判给申请人（AP-2403）、已撤回（AP-2404）、维持原归属（AP-2405），以及两条跨团队疑似重复抽查（AP-2501、AP-2502）。企业名均为虚构。
+
+## 5. 验收对照
+
+| 条款 | 要求 | 证据 |
+| --- | --- | --- |
+| AC1 | 抽屉中先报备方高亮 | `DecisionDrawer.test.tsx`、`docs/screenshots/06-ac1-earlier-party-highlighted.png`、`08-ac3-cross-team-readonly.png`（高亮随报备时间切换） |
+| AC2 | 维持原归属不填意见无法提交 | `DecisionDrawer.test.tsx` 断言提示文案与接口未被调用、`docs/screenshots/07-ac2-opinion-required.png` |
+| AC3 | 跨团队申诉主管视角禁用 + 提示 | `DecisionDrawer.test.tsx` 断言 `cross-team-readonly` 与按钮 `aria-disabled`、`docs/screenshots/08-ac3-cross-team-readonly.png`、`09-owner-cross-team-enabled.png` |
+| AC4 | 附件超 5 个或单个超 10MB 阻止 | `validation.test.ts` + `AttachmentPicker.test.tsx`、`docs/screenshots/03-ac4-attachment-over-limit.png`、`04-ac4-attachment-too-large.png` |
+
+`npm run verify` 会把每条用例按 AC 归类写入 `docs/checks/ac-states.log`；`npm run shots` 把浏览器断言与截图字节数写入 `docs/checks/screenshots.log`。
+
+## 6. 目录结构
+
+```text
+src/
+  api/            contract.ts 契约、http/ 网关适配器、mock/ 内存实现与种子数据
+  domain/         validation.ts 校验常量与函数、labels.ts 枚举文案
+  features/appeals/  列表、表单、附件选择、裁决抽屉与两个视角
+  app/App.tsx     工作台外壳与视角切换
+  test/           setup、工厂与组件测试
+scripts/          screenshots.mjs 截图与断言、ac-report.mjs 验收日志
+docs/             screenshots/ 截图、checks/ 断言日志
+```
+
+## 7. 边界与已知限制
+
+- 附件在浏览器端只做数量与体积校验，落地存储依赖网关；页面以对象 URL 预览，刷新后需服务端回源。
+- 裁决意见按 Unicode 码点计数，中文、英文、表情混排均按字符计。
+- 跨团队判定由接口返回的 `crossTeam` 字段决定，前端不自行推断组织关系。
+- mock 数据仅用于演示与测试，不包含任何真实企业与联系人信息。
