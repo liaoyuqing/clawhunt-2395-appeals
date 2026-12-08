@@ -1,6 +1,6 @@
-# 验收状态日志（生成时间 2026-12-08T19:00:14.309Z）
+# 验收状态日志（生成时间 2026-12-08T19:33:44.789Z）
 # 命令：npm run verify（vitest run --reporter=json + scripts/ac-report.mjs）
-# 汇总：用例 46 个，通过 46 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=12 补充=16
+# 汇总：用例 47 个，通过 47 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=12 补充=17
 AC|检查项|用例|期望|实测|结果|证据文件
 范围|工作台外壳 顾问视角默认渲染我发起的列表|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|工作台外壳 切换主管视角后进入待裁决并保留两个 Tab|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
@@ -13,7 +13,8 @@ AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边�
 补充|checkAttachmentBatch 非图片/PDF 类型被拒绝|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|checkAttachmentBatch 已有 4 个时再选 2 个只收 1 个并提示未加入 1 个|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|checkAttachmentBatch 合法文件被接受并保持顺序|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
-补充|真实后端适配器只按会话鉴权 请求带会话 Cookie，且只带身份 id、不带任何角色字段|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|真实后端适配器只按会话鉴权 请求带会话 Cookie，且不发送任何身份头与角色字段|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|真实后端适配器只按会话鉴权 所有写接口同样不携带身份头，操作人只由网关会话决定|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|真实后端适配器只按会话鉴权 网关的 403 文案原样抛给界面，前端不自行放行|src/api/http/httpApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 证据不足 20 字时返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 附件超过 5 个或单个超过 10MB 返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/

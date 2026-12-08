@@ -16,20 +16,28 @@ const ok = (name, cond, detail = "") => {
   console.log((cond ? "PASS" : "FAIL") + "  " + name + (detail ? "  " + detail : ""));
 };
 
-// 1) CSP：meta 覆盖可加载资源类指令，sandbox / frame-ancestors 必须在响应头里
+// 1) CSP：meta 覆盖可加载资源类指令，frame-ancestors 必须在响应头里
 const html = readFileSync(join(root, "index.html"), "utf8");
 ok("meta CSP 含 default-src 'self'", /default-src 'self'/.test(html));
 ok("meta CSP 不含 unsafe-eval", !/unsafe-eval/.test(html));
 const vite = readFileSync(join(root, "vite.config.ts"), "utf8");
-ok("响应头 CSP 含 sandbox 指令", /sandbox\s+allow-scripts/.test(vite));
 ok("响应头 CSP 含 frame-ancestors 'none'", /frame-ancestors 'none'/.test(vite));
 ok("响应头 CSP 不含 unsafe-eval", !/unsafe-eval/.test(vite));
+ok("不下发 sandbox 指令（allow-same-origin 的 sandbox 对同源文档无隔离收益）", !/sandbox\s+allow-/.test(vite));
 
 // 1b) 生产部署响应头随仓库交付：客户自有云的静态站点无法自行下发响应头
 const deployConf = readFileSync(join(root, "deploy/nginx-csp.conf"), "utf8");
-ok("生产 CSP 配置含 sandbox 指令", /sandbox\s+allow-scripts/.test(deployConf));
 ok("生产 CSP 配置含 frame-ancestors 'none'", /frame-ancestors 'none'/.test(deployConf));
+ok("生产 CSP 配置含 nosniff", /X-Content-Type-Options\s+"nosniff"/.test(deployConf));
 ok("生产 CSP 配置不含 unsafe-eval", !/unsafe-eval/.test(deployConf));
+// 预览头与生产配置里的 CSP 字符串必须逐字一致（避免部署时策略漂移）
+const extract = (text) => {
+  const m = /Content-Security-Policy["']?\s*[:=,]?\s*"([^"]+)"/.exec(text) || /Content-Security-Policy["']?\s*[:=,]?\s*'([^']+)'/.exec(text);
+  return m ? m[1] : null;
+};
+const viteCsp = /export const CSP_HEADER =\s*([\s\S]*?);\n/.exec(vite);
+const viteStr = viteCsp ? viteCsp[1].split("+").map((s) => s.trim()).map((s) => s.replace(/^["']|["']$/g, "")).join("") : null;
+ok("预览头与生产配置的 CSP 逐字一致", Boolean(viteStr) && deployConf.includes(viteStr), "csp_len=" + (viteStr ? viteStr.length : 0));
 
 // 2) mock 种子数据是固定字面量，不随运行变化
 const seed = readFileSync(join(root, "src/api/mock/seed.ts"), "utf8");

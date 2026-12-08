@@ -17,13 +17,13 @@ async function parse<T>(response: Response): Promise<T> {
 
 /**
  * 真实后端适配器。路径与 mock 的方法一一对应，后端就绪后把 VITE_API_BASE 指向网关即可切换。
- * 鉴权由网关会话 Cookie 承担（fetch 带 credentials: "include"），本层不保存任何密钥。
- * X-Actor_Id 只是联调期把页面身份带给网关的辅助头，网关必须以会话为准并忽略或校验它；
- * 前端从不传角色，角色由服务端按会话解析。
+ * 鉴权完全由网关会话 Cookie 承担（fetch 带 credentials: "include"）：本层**不发送任何
+ * 身份头与角色字段**，操作人与角色一律由网关按会话解析；页面传入的 actor 只用于
+ * 与 mock 实现保持同一份接口签名，真实适配器不把它写进请求。
  */
 export function createHttpApi(baseUrl: string): AppealsApi {
   const url = (path: string) => `${baseUrl.replace(/\/$/, "")}${path}`;
-  const headers = (actor: Actor) => ({ ...json, "X-Actor_Id": actor.id });
+  const headers = (_actor: Actor) => ({ ...json });
 
   return {
     async listMyAppeals(actor) {

@@ -1,13 +1,14 @@
 PASS  meta CSP 含 default-src 'self'
 PASS  meta CSP 不含 unsafe-eval
-PASS  响应头 CSP 含 sandbox 指令
 PASS  响应头 CSP 含 frame-ancestors 'none'
 PASS  响应头 CSP 不含 unsafe-eval
-PASS  生产 CSP 配置含 sandbox 指令
+PASS  不下发 sandbox 指令（allow-same-origin 的 sandbox 对同源文档无隔离收益）
 PASS  生产 CSP 配置含 frame-ancestors 'none'
+PASS  生产 CSP 配置含 nosniff
 PASS  生产 CSP 配置不含 unsafe-eval
+PASS  预览头与生产配置的 CSP 逐字一致  csp_len=231
 PASS  mock 种子含固定线索对
-PASS  离线用例零失败  passed=46 failed=0
-PASS  离线用例数量达到 40 条以上  passed=46
+PASS  离线用例零失败  passed=47 failed=0
+PASS  离线用例数量达到 40 条以上  passed=47
 
 SELFTEST OK: all checks passed

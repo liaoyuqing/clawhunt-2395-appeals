@@ -3,4 +3,4 @@
 > vitest run --reporter=json --outputFile=reports/vitest.json && node scripts/ac-report.mjs
 
 JSON report written to E:/AI接单/Clawhunt/delivery/work/2395/repo-10/reports/vitest.json
-AC 状态日志已写入 docs/checks/ac-states.log（用例 46，通过 46，失败 0）
+AC 状态日志已写入 docs/checks/ac-states.log（用例 47，通过 47，失败 0）

@@ -30,19 +30,19 @@ npm run shots        # 构建后由脚本起静态服务器，截取 docs/screen
 
 | 环节 | 前端做什么 | 网关必须做什么 |
 | --- | --- | --- |
-| 身份 | 只把 `X-Actor_Id` 作为联调辅助头带上，从不传角色；请求 `credentials: "include"` 让会话 Cookie 生效 | 以会话解析操作人与角色，忽略或校验 `X-Actor_Id`；越权返回 403，不依赖前端置灰 |
+| 身份 | **不发送任何身份头**：真实适配器只带 `Content-Type`，请求 `credentials: "include"` 让会话 Cookie 生效 | 以会话解析操作人与角色；越权返回 403，不依赖前端置灰 |
 | 附件 | 逐文件判名额/大小/类型，给逐条原因 | 重新判名额、大小与 MIME，并按内容嗅探；保存前做病毒扫描与去重 |
 | 证据说明 | 少于 20 字禁用提交 | 重新校验长度与敏感词 |
 | 裁决 | 未填 10 字意见禁用「确认裁决」；负责人视角只读 | 校验角色（仅主管与会所负责人）、意见长度与状态机（同一单只能裁决一次） |
 | 数据范围 | 列表查询只带 `scope=mine` | 按会话的 org/site 过滤，未授权返回空集或 403 |
 
-CSP 分两处：`index.html` 的 meta 覆盖可加载资源类指令（`default-src 'self'`、`object-src 'none'`、`base-uri 'self'`、`form-action 'self'`；`img-src` 允许 `blob:` 仅用于本机选中文件的缩略图预览，组件在移除附件与卸载时调用 `URL.revokeObjectURL` 释放）；`sandbox` 与 `frame-ancestors` 按规范只能在响应头下发（MDN：sandbox 指令在 meta 中不被支持），因此 `vite.config.ts` 的预览服务器在每个响应上带出完整策略，含 `sandbox allow-scripts allow-forms allow-modals allow-popups allow-same-origin` 与 `frame-ancestors 'none'`，生产部署由网关下发同一份响应头。
+CSP 分两处：`index.html` 的 meta 覆盖可加载资源类指令（`default-src 'self'`、`object-src 'none'`、`base-uri 'self'`、`form-action 'self'`；`img-src` 允许 `blob:` 仅用于本机选中文件的缩略图预览，组件在移除附件与卸载时调用 `URL.revokeObjectURL` 释放）；`frame-ancestors` 按规范只能由响应头下发（meta 中的 `frame-ancestors` 与 `sandbox` 都会被浏览器忽略），因此 `vite.config.ts` 的预览服务器在每个响应上带出完整策略与 `X-Content-Type-Options: nosniff`、`Referrer-Policy: same-origin`、`Cross-Origin-Opener-Policy: same-origin`。
 
-生产部署：静态站点托管在客户自有云上，静态仓库自身无法下发响应头，因此随仓库交付 `deploy/nginx-csp.conf`（nginx / 网关片段，`add_header ... always` 让错误响应也带该头），由运维在静态站点响应上带出，内容与 `vite.config.ts` 的 `CSP_HEADER` 逐字一致；`npm run selftest` 会校验该文件存在、含 `sandbox` 与 `frame-ancestors 'none'`、且不含 `unsafe-eval`。
+生产部署：静态站点托管在客户自有云上，静态仓库自身无法下发响应头，因此随仓库交付 `deploy/nginx-csp.conf`（nginx / 网关片段，`add_header ... always` 让错误响应也带这些头），由运维在静态站点响应上带出，内容与 `vite.config.ts` 的 `SECURITY_HEADERS` 逐字一致；`npm run selftest` 会校验该文件存在、含 `frame-ancestors 'none'` 与 `nosniff`、不含 `unsafe-eval`，并校验预览头与生产配置里的 CSP 字符串完全相同。
 
-`sandbox` 带 `allow-same-origin` 的取舍与补偿控制：页面用会话 Cookie 鉴权（请求 `credentials: "include"`），去掉该项会让文档变成不透明源、Cookie 不再随请求发送，页面直接不可用。该取舍的剩余风险由两道补偿控制兜住：其一，会话 Cookie 由网关设置成 `HttpOnly; Secure; SameSite=Strict`，HttpOnly 使脚本读不到 `document.cookie`；其二，本工程前端不使用 `localStorage` / `sessionStorage` / `indexedDB` / `document.cookie`（全仓 grep 无命中），XSS 即使注入成功也没有凭据可外泄。`object-src 'none'`、`base-uri 'self'`、`form-action 'self'` 另封住插件、base 标签与表单动作三类注入面。
+**为什么不下发 `sandbox`**：页面用会话 Cookie 鉴权（请求 `credentials: "include"`），sandbox 想不影响 Cookie 就必须带 `allow-same-origin`；而带 `allow-same-origin` 的 sandbox 对同源文档几乎不产生隔离效果（浏览器仍把它当同源文档处理），只做少量能力减法——收益接近于零，却容易被读成「已有进程级隔离」。因此这里**不使用 sandbox**，改用真正生效的四道控制：① `frame-ancestors 'none'` + `Cross-Origin-Opener-Policy: same-origin` 防点击劫持与窗口引用；② `object-src 'none'`、`base-uri 'self'`、`form-action 'self'` 封住插件、base 标签与表单动作三类注入面；③ 会话 Cookie 由网关设为 `HttpOnly; Secure; SameSite=Strict`，脚本读不到凭据；④ 本工程前端不使用 `localStorage` / `sessionStorage` / `indexedDB` / `document.cookie`（全仓 grep 无命中），XSS 无凭据可外泄。
 
-内置 mock 只在开发态或显式 `VITE_ALLOW_MOCK=1` 时启用，且按**服务端签发的身份表**校验操作人（未知 id 401、角色与签发身份不符 403）；生产构建缺 `VITE_API_BASE` 直接抛错，不会让演示数据冒充真实接口。
+内置 mock 只在开发态、或在回环主机名上构建且显式 `VITE_ALLOW_MOCK=1` 时启用，且按**服务端签发的身份表**校验操作人（未知 id 401、角色与签发身份不符 403）；生产构建缺 `VITE_API_BASE` 直接抛错，不会让演示数据冒充真实接口。
 ## 2. 页面行为
 
 **顾问视角**：`我发起的` 列表展示被撞企业、本人线索、发起时间、状态（待裁决 / 已判给申请人 / 维持原归属 / 已撤回）与裁决意见；`待裁决` 行可撤回（二次确认），已终态只显示「已处理」。`发起申诉` 表单包含本人线索、被撞线索、证据说明（≥20 字）与附件（最多 5 个，图片或 PDF，单个 ≤10MB）；从新建线索页带 `matched_lead_id` 进入时自动带出被撞企业、对方报备时间、报备人、所属团队与阶段。
@@ -57,10 +57,10 @@ CSP 分两处：`index.html` 的 meta 覆盖可加载资源类指令（`default-
 
 ## 3. 安全与部署约定
 
-- 页面在 `index.html` 里用 meta 声明 CSP：`default-src 'self'`、`script-src 'self'`、`style-src 'self' 'unsafe-inline'`（TDesign 需要内联样式）、`img-src 'self' data: blob:`（附件预览用对象 URL）、`connect-src 'self' ws: wss:`（开发期 HMR 用）、`object-src 'none'`；`sandbox` 与 `frame-ancestors` 写进 meta 会被浏览器忽略，改由 `vite.config.ts` 的预览中间件以响应头下发完整策略：`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; sandbox allow-scripts allow-forms allow-modals allow-popups allow-same-origin`。页面依赖会话 Cookie，故 sandbox 必须带 `allow-same-origin`；若部署改用令牌头鉴权，可去掉该项获得更严格的隔离。
+- 页面在 `index.html` 里用 meta 声明 CSP：`default-src 'self'`、`script-src 'self'`、`style-src 'self' 'unsafe-inline'`（TDesign 需要内联样式）、`img-src 'self' data: blob:`（附件预览用对象 URL）、`connect-src 'self' ws: wss:`（开发期 HMR 用）、`object-src 'none'`；`frame-ancestors` 写进 meta 会被浏览器忽略，改由 `vite.config.ts` 的预览中间件以响应头下发：`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`，并附 `X-Content-Type-Options: nosniff`、`Referrer-Policy: same-origin`、`Cross-Origin-Opener-Policy: same-origin`。不下发 `sandbox` 的原因见 §1.1。
 - 前端校验只做即时反馈：附件数量、单个体积、类型白名单与 20 字证据下限在浏览器侧拦截，**真正的准入必须由网关复验**（mock 里 400/409/403 的分支演示了服务端应有的行为，见 `src/api/mock/mockApi.ts`）。
 - 裁决意见、附件错误提示放在 `role="alert" aria-live="assertive"` 容器内，状态变化会被读屏播报；禁用按钮同时写 `disabled` 与 `aria-disabled`（TDesign 的禁用按钮渲染成 `div`，只写 `disabled` 属性读屏与测试都会漏判）。
-- 操作人来自 `X-Actor_Id`，前端不作为可信来源；mock 侧另有签发身份表 `SERVER_ACTOR_ROLES`（`U-1001` 顾问 / `U-2001` 主管 / `U-3001` 会所负责人），三个写接口入口先 `resolveActor()`：未知 id 401、自称角色与签发角色不一致 403；页面 `role` 参数只决定渲染哪个视角，不构成授权。接入真实鉴权后由网关注入并校验。
+- 真实适配器**不发送任何身份头**，操作人与角色完全由网关按会话 Cookie 解析；仅内置 mock 使用签发身份表 `SERVER_ACTOR_ROLES`（`U-1001` 顾问 / `U-2001` 主管 / `U-3001` 会所负责人），三个写接口入口先 `resolveActor()`：未知 id 401、自称角色与签发角色不一致 403。页面 `role` 参数只决定渲染哪个视角，不构成授权。
 ## 3. 接口对接
 
 `src/api/http/httpApi.ts` 是真实网关适配器，`src/api/mock/mockApi.ts` 是等价 mock，两者实现同一份 `AppealsApi` 契约（`src/api/contract.ts`）。设置 `VITE_API_BASE` 即切换到网关；`VITE_MOCK_LATENCY` 控制 mock 延迟（默认 280ms）。**生产构建默认不启用 mock**：没有 `VITE_API_BASE` 时 `createApi()` 直接抛错提示配置网关，只有开发模式（`DEV`）或显式设置 `VITE_ALLOW_MOCK=1` 才走内置 mock，避免演示数据被当成真实数据写入。
@@ -74,7 +74,7 @@ CSP 分两处：`index.html` 的 meta 覆盖可加载资源类指令（`default-
 | POST | `/sales/appeals/{id}/withdraw` | 撤回 | 仅 `pending` 可撤回，否则 400 |
 | POST | `/sales/appeals/{id}/decision` | 裁决 | `{ action, opinion, attachments[] }`；400 意见不足，403 越权或主管裁决跨团队单 |
 
-所有请求带 `X-Actor_Id`（当前操作人），错误统一为 `{ status, message }`，前端展示 `message`。
+所有请求带会话 Cookie（`credentials: "include"`），不带任何身份头；错误统一为 `{ status, message }`，前端展示 `message`。
 
 ## 4. 角色与 mock 数据
 
