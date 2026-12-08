@@ -16,9 +16,17 @@ export interface AppProps {
   initialMatchedLeadId?: string;
   initialOpenId?: string;
   initialTab?: AppealKind;
+  demoMode?: boolean;
 }
 
-export function App({ api, initialRole = "advisor", initialMatchedLeadId, initialOpenId, initialTab }: AppProps) {
+export function App({
+  api,
+  initialRole = "advisor",
+  initialMatchedLeadId,
+  initialOpenId,
+  initialTab,
+  demoMode = true,
+}: AppProps) {
   const [role, setRole] = useState<Role>(initialRole);
 
   const changeRole = (next: Role) => {
@@ -37,6 +45,7 @@ export function App({ api, initialRole = "advisor", initialMatchedLeadId, initia
           <span className="app-brand__name">会员空间平台</span>
           <span className="app-brand__tag">业务员工作台 v1</span>
         </div>
+        {demoMode ? (
         <div className="role-switch" data-testid="role-switch">
           <span className="role-switch__label">当前视角</span>
           <Radio.Group
@@ -51,6 +60,7 @@ export function App({ api, initialRole = "advisor", initialMatchedLeadId, initia
             ))}
           </Radio.Group>
         </div>
+        ) : null}
       </header>
       <nav className="app-nav">
         <span>招商管理</span>

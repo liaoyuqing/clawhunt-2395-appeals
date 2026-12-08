@@ -119,7 +119,7 @@ export function createMockApi(options: MockApiOptions = {}): AppealsApi {
       if (input.actor.role === "supervisor" && appeal.crossTeam) {
         throw new ApiError(403, "跨团队申诉需会所负责人裁决");
       }
-      const needsOpinion = input.verdict === "granted" || input.verdict === "kept";
+      const needsOpinion = input.verdict === "kept";
       if (needsOpinion) {
         const opinionError = validateOpinion(input.opinion);
         if (opinionError) throw new ApiError(400, opinionError);

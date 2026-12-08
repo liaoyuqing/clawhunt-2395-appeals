@@ -42,7 +42,8 @@ export function DecisionDrawer({ appeal, actor, api, onClose, onDecided }: Decis
 
   const submit = async (verdict: Verdict) => {
     if (!appeal || readOnly || submitting) return;
-    const needsOpinion = verdict === "granted" || verdict === "kept";
+    // 工单 AC2 只对「维持原归属」设 10 字意见下限；判给申诉人可不填意见
+    const needsOpinion = verdict === "kept";
     if (needsOpinion) {
       const opinionError = validateOpinion(opinion);
       if (opinionError) {

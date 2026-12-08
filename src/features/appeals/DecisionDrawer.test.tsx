@@ -87,12 +87,14 @@ describe("裁决抽屉 · 维持原归属需意见（AC2）", () => {
     expect(onDecided.mock.calls[0][0].status).toBe("kept");
   });
 
-  it("判给申诉人同样需要 10 字以上意见", async () => {
-    const { api } = setup("AP-2401");
+  it("判给申诉人不填意见也能提交（工单只对维持原归属设意见下限）", async () => {
+    const { api, onDecided } = setup("AP-2401");
     const decide = vi.spyOn(api, "decideAppeal");
     await userEvent.click(await screen.findByTestId("btn-grant"));
-    expect(decide).not.toHaveBeenCalled();
-    expect(await screen.findByTestId("opinion-error")).toHaveTextContent("不少于 10 字");
+    await waitFor(() => expect(decide).toHaveBeenCalledTimes(1));
+    expect(decide.mock.calls[0][0]).toMatchObject({ appealId: "AP-2401", verdict: "granted" });
+    expect(screen.queryByTestId("opinion-error")).toBeNull();
+    await waitFor(() => expect(onDecided).toHaveBeenCalled());
   });
 });
 
