@@ -126,7 +126,7 @@ await input.setInputFiles(
   })),
 );
 const overflowText = await page.getByTestId("attachment-error").first().innerText();
-record("AC4", "超过 5 个附件阻止上传", "提示含“最多上传 5 个附件”", overflowText, overflowText.includes("最多上传 5 个附件"));
+record("AC4", "超过 5 个附件阻止上传", "提示含“最多上传 5 个附件”且只加入 5 个", overflowText, overflowText.includes("最多上传 5 个附件") && (await page.locator(".attachment-chip").count()) === 5);
 await shot("03-ac4-attachment-over-limit");
 
 // 4. AC4：单个超过 10MB 被阻止

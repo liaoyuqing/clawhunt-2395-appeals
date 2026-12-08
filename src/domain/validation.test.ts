@@ -37,7 +37,7 @@ describe("validateOpinion", () => {
 describe("checkAttachmentBatch", () => {
   const png = (name: string) => makeFile(name, "image/png", 256 * 1024);
 
-  it("6 个文件超过 5 个上限时整批拒绝并给出提示（AC4）", () => {
+  it("6 个文件超过 5 个上限时只收 5 个并提示未加入 1 个（AC4）", () => {
     const result = checkAttachmentBatch([], makeFiles([
       { name: "1.png", type: "image/png", size: 1024 },
       { name: "2.png", type: "image/png", size: 1024 },
@@ -46,8 +46,9 @@ describe("checkAttachmentBatch", () => {
       { name: "5.png", type: "image/png", size: 1024 },
       { name: "6.png", type: "image/png", size: 1024 },
     ]));
-    expect(result.errors.join("")).toContain("最多上传 5 个附件");
-    expect(result.accepted).toHaveLength(0);
+    expect(result.errors.join("")).toContain("最多上传 5 个附件，当前已有 0 个，本次选择 6 个，未加入 1 个");
+    expect(result.accepted).toHaveLength(5);
+    expect(result.accepted.map((file) => file.name)).toEqual(["1.png", "2.png", "3.png", "4.png", "5.png"]);
   });
 
   it("单个 10MB 以上被拒绝，10MB 整通过（AC4 边界）", () => {
@@ -66,11 +67,11 @@ describe("checkAttachmentBatch", () => {
     expect(result.accepted).toHaveLength(0);
   });
 
-  it("已有 4 个时再选 2 个仍触发上限提示", () => {
+  it("已有 4 个时再选 2 个只收 1 个并提示未加入 1 个", () => {
     const existing = [pdfAttachment("a"), pdfAttachment("b"), pdfAttachment("c"), pdfAttachment("d")];
     const result = checkAttachmentBatch(existing, [png("e.png"), png("f.png")]);
-    expect(result.errors.join("")).toContain("最多上传 5 个附件");
-    expect(result.accepted).toHaveLength(0);
+    expect(result.errors.join("")).toContain("当前已有 4 个，本次选择 2 个，未加入 1 个");
+    expect(result.accepted.map((file) => file.name)).toEqual(["e.png"]);
   });
 
   it("合法文件被接受并保持顺序", () => {

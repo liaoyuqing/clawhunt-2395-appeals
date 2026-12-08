@@ -44,7 +44,7 @@ npm run shots        # 构建后由脚本起静态服务器，截取 docs/screen
 - 操作人来自 `X-Actor_Id`，前端不作为可信来源；mock 侧另有签发身份表 `SERVER_ACTOR_ROLES`（`U-1001` 顾问 / `U-2001` 主管 / `U-3001` 会所负责人），三个写接口入口先 `resolveActor()`：未知 id 401、自称角色与签发角色不一致 403；页面 `role` 参数只决定渲染哪个视角，不构成授权。接入真实鉴权后由网关注入并校验。
 ## 3. 接口对接
 
-`src/api/http/httpApi.ts` 是真实网关适配器，`src/api/mock/mockApi.ts` 是等价 mock，两者实现同一份 `AppealsApi` 契约（`src/api/contract.ts`）。设置 `VITE_API_BASE` 即切换到网关，删除则回到 mock；`VITE_MOCK_LATENCY` 控制 mock 延迟（默认 280ms）。
+`src/api/http/httpApi.ts` 是真实网关适配器，`src/api/mock/mockApi.ts` 是等价 mock，两者实现同一份 `AppealsApi` 契约（`src/api/contract.ts`）。设置 `VITE_API_BASE` 即切换到网关；`VITE_MOCK_LATENCY` 控制 mock 延迟（默认 280ms）。**生产构建默认不启用 mock**：没有 `VITE_API_BASE` 时 `createApi()` 直接抛错提示配置网关，只有开发模式（`DEV`）或显式设置 `VITE_ALLOW_MOCK=1` 才走内置 mock，避免演示数据被当成真实数据写入。
 
 | 方法 | 路径 | 用途 | 关键字段 / 错误 |
 | --- | --- | --- | --- |

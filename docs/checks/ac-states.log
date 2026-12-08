@@ -1,4 +1,4 @@
-# 验收状态日志（生成时间 2026-12-08T17:05:29.814Z）
+# 验收状态日志（生成时间 2026-12-08T17:14:47.230Z）
 # 命令：npm run verify（vitest run --reporter=json + scripts/ac-report.mjs）
 # 汇总：用例 42 个，通过 42 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=11 补充=13
 AC|检查项|用例|期望|实测|结果|证据文件
@@ -8,10 +8,10 @@ AC|检查项|用例|期望|实测|结果|证据文件
 补充|countChars 按 Unicode 码点计数并忽略首尾空白|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 AC4|validateEvidence 19 字被拒绝、20 字通过（AC4 表单字数下限）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 AC2|validateOpinion 空意见与 9 字被拒绝、10 字通过（AC2 裁决意见下限）|src/domain/validation.test.ts|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
-AC4|checkAttachmentBatch 6 个文件超过 5 个上限时整批拒绝并给出提示（AC4）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|checkAttachmentBatch 6 个文件超过 5 个上限时只收 5 个并提示未加入 1 个（AC4）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边界）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 补充|checkAttachmentBatch 非图片/PDF 类型被拒绝|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
-补充|checkAttachmentBatch 已有 4 个时再选 2 个仍触发上限提示|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|checkAttachmentBatch 已有 4 个时再选 2 个只收 1 个并提示未加入 1 个|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|checkAttachmentBatch 合法文件被接受并保持顺序|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 证据不足 20 字时返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
 补充|mock 接口边界 附件超过 5 个或单个超过 10MB 返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
@@ -29,11 +29,11 @@ AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边�
 范围|发起申诉表单 带 matched_lead_id 进入时自动带出被撞企业与对方报备时间|src/features/appeals/AppealForm.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|发起申诉表单 证据说明不足 20 字时无法提交|src/features/appeals/AppealForm.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
 范围|发起申诉表单 证据说明满 20 字后提交成功并回调|src/features/appeals/AppealForm.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
-AC4|AttachmentPicker（AC4：附件数量与大小限制） 一次选择 6 个文件时阻止上传并提示上限|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 一次选择 6 个文件时只加入 5 个并提示第 6 个未加入|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 AC4|AttachmentPicker（AC4：附件数量与大小限制） 单个附件超过 10MB 时阻止上传并提示|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 AC4|AttachmentPicker（AC4：附件数量与大小限制） 类型不在图片/PDF 白名单时阻止上传|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 AC4|AttachmentPicker（AC4：附件数量与大小限制） 5 个 10MB 以内图片可以正常加入列表|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
-AC4|AttachmentPicker（AC4：附件数量与大小限制） 已有 4 个时再选 2 个被拒绝，已有附件不受影响|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 已有 4 个时再选 2 个只加入 1 个，已有附件不受影响|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
 AC1|裁决抽屉 · 报备时间高亮（AC1） 申诉方报备更早时高亮申诉方并标记先报备|src/features/appeals/DecisionDrawer.test.tsx|裁决抽屉中报备时间较早的一方带高亮与先报备标记|用例通过|PASS|docs/screenshots/
 AC1|裁决抽屉 · 报备时间高亮（AC1） 被撞方报备更早时高亮被撞方|src/features/appeals/DecisionDrawer.test.tsx|裁决抽屉中报备时间较早的一方带高亮与先报备标记|用例通过|PASS|docs/screenshots/
 AC2|裁决抽屉 · 维持原归属需意见（AC2） 不填意见点维持原归属时无法提交并提示|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/

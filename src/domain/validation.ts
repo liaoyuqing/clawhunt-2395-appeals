@@ -31,23 +31,23 @@ export interface AttachmentBatchResult {
 }
 
 /**
- * 附件准入规则：单批 + 已有总数不超过 5 个；单个不超过 10MB；仅图片与 PDF。
- * 超限的文件整批拒绝，已接受的不会在客户端被裁剪成“看似成功”。
+ * 附件准入规则：总数不超过 5 个；单个不超过 10MB；仅图片与 PDF。
+ * 逐文件判定：能放下的合格文件先入列表，超出名额与不合格的文件逐条给出原因，
+ * 用户看到的选择与结果始终一致（不放宽上限，也不把整批合格文件一起丢掉）。
  */
 export function checkAttachmentBatch(
   existing: Pick<Attachment, "name">[],
   incoming: File[],
 ): AttachmentBatchResult {
   const errors: string[] = [];
-  const room = MAX_ATTACHMENTS - existing.length;
-  if (incoming.length > room) {
-    errors.push(
-      `最多上传 ${MAX_ATTACHMENTS} 个附件，当前已有 ${existing.length} 个，本次选择 ${incoming.length} 个`,
-    );
-    return { accepted: [], errors };
-  }
   const accepted: File[] = [];
+  let room = MAX_ATTACHMENTS - existing.length;
+  let overflow = 0;
   for (const file of incoming) {
+    if (room <= 0) {
+      overflow += 1;
+      continue;
+    }
     if (file.size > MAX_ATTACHMENT_BYTES) {
       errors.push(`单个附件不超过 10MB：${file.name}（${formatMegabytes(file.size)}）`);
       continue;
@@ -57,6 +57,12 @@ export function checkAttachmentBatch(
       continue;
     }
     accepted.push(file);
+    room -= 1;
+  }
+  if (overflow > 0) {
+    errors.push(
+      `最多上传 ${MAX_ATTACHMENTS} 个附件，当前已有 ${existing.length} 个，本次选择 ${incoming.length} 个，未加入 ${overflow} 个`,
+    );
   }
   return { accepted, errors };
 }

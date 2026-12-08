@@ -154,7 +154,7 @@ it("角色由 mock 侧签发身份决定：未知操作人 401、自称更高角
       403,
       "操作人角色与签发身份不一致",
     );
-    const stillPending = await api.listPendingAppeals("collision");
+    const stillPending = await api.listPendingAppeals("collision", ACTORS.supervisor);
     expect(stillPending.some((item) => item.id === "AP-2402")).toBe(true);
   });
 

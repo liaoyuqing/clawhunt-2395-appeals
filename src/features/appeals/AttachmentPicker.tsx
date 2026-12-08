@@ -25,7 +25,7 @@ export function toAttachment(file: File): Attachment {
   };
 }
 
-/** 附件选择：最多 5 个、单个不超过 10MB、仅图片与 PDF，超限整批拒绝并提示。 */
+/** 附件选择：最多 5 个、单个不超过 10MB、仅图片与 PDF，超出名额与不合格文件逐条提示。 */
 export function AttachmentPicker({ value, onChange }: AttachmentPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<string[]>([]);

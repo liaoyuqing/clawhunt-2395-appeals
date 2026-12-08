@@ -18,7 +18,7 @@ function Harness() {
 const input = () => screen.getByTestId("attachment-input") as HTMLInputElement;
 
 describe("AttachmentPicker（AC4：附件数量与大小限制）", () => {
-  it("一次选择 6 个文件时阻止上传并提示上限", () => {
+  it("一次选择 6 个文件时只加入 5 个并提示第 6 个未加入", () => {
     render(<Harness />);
     fireEvent.change(input(), {
       target: {
@@ -31,8 +31,9 @@ describe("AttachmentPicker（AC4：附件数量与大小限制）", () => {
         ),
       },
     });
-    expect(screen.getByTestId("attachment-error")).toHaveTextContent("最多上传 5 个附件");
-    expect(screen.getByTestId("accepted-count")).toHaveTextContent("0");
+    expect(screen.getByTestId("attachment-error")).toHaveTextContent("本次选择 6 个，未加入 1 个");
+    expect(screen.getByTestId("accepted-count")).toHaveTextContent("5");
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
   });
 
   it("单个附件超过 10MB 时阻止上传并提示", () => {
@@ -71,7 +72,7 @@ describe("AttachmentPicker（AC4：附件数量与大小限制）", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
   });
 
-  it("已有 4 个时再选 2 个被拒绝，已有附件不受影响", () => {
+  it("已有 4 个时再选 2 个只加入 1 个，已有附件不受影响", () => {
     render(<Harness />);
     fireEvent.change(input(), {
       target: {
@@ -94,11 +95,11 @@ describe("AttachmentPicker（AC4：附件数量与大小限制）", () => {
       },
     });
     const error = screen.getByTestId("attachment-error");
-    expect(error).toHaveTextContent("最多上传 5 个附件，当前已有 4 个，本次选择 2 个");
+    expect(error).toHaveTextContent("最多上传 5 个附件，当前已有 4 个，本次选择 2 个，未加入 1 个");
     expect(error.closest("[role='alert']")).not.toBeNull();
     expect(error.closest("[aria-live='assertive']")).not.toBeNull();
-    expect(screen.getByTestId("accepted-count")).toHaveTextContent("4");
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByTestId("accepted-count")).toHaveTextContent("5");
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
   });
 });
 
