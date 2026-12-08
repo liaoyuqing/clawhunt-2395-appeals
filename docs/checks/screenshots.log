@@ -1,0 +1,28 @@
+# 截图与浏览器断言证据（生成时间 2026-12-08T15:30:35.156Z）
+# 视口 1440x900，Chromium headless
+AC|检查项|期望|实测|结果
+交付物|我发起的列表渲染|≥5 行且含裁决意见|6 行|PASS
+范围|matched_lead_id 自动带出|云栖数据服务 / 2026-11-13 14:05|云栖数据服务 / 2026-11-13 14:05|PASS
+AC4|超过 5 个附件阻止上传|提示含“最多上传 5 个附件”|最多上传 5 个附件，当前已有 0 个，本次选择 6 个|PASS
+AC4|单个超过 10MB 阻止上传|提示含“单个附件不超过 10MB”|单个附件不超过 10MB：合同扫描件.pdf（10.0 MB）|PASS
+范围|待裁决两个 Tab|撞单申诉 2 / 疑似重复抽查 2|2 行（当前 Tab）|PASS
+AC1|报备较早方高亮（AP-2401 申诉方 11-12 早于 11-13）|my=true / other=false / 先报备徽标可见|my=true / other=false / 徽标=true|PASS
+AC2|维持原归属缺意见不可提交|提示含“不少于 10 字”且抽屉未关闭|裁决意见不少于 10 字，当前 0 字 / 抽屉可见=true|PASS
+AC3|跨团队申诉主管视角只读|提示“需会所负责人裁决”且两个操作按钮禁用|提示=跨团队申诉，需会所负责人裁决 当前账号为主管视角，仅可查看双方材料，裁决操作已禁用。 / keep禁用=true / grant禁用=true|PASS
+AC3|会所负责人可裁决跨团队申诉|无只读提示|只读提示数量=0|PASS
+运行|浏览器控制台错误|0 条|0 条|PASS
+
+截图文件|字节数
+docs/screenshots/01-advisor-my-appeals.png|70354
+docs/screenshots/02-advisor-form-autofill.png|61939
+docs/screenshots/03-ac4-attachment-over-limit.png|65646
+docs/screenshots/04-ac4-attachment-too-large.png|64243
+docs/screenshots/05-supervisor-pending-collisions.png|42562
+docs/screenshots/06-ac1-earlier-party-highlighted.png|100688
+docs/screenshots/07-ac2-opinion-required.png|103689
+docs/screenshots/08-ac3-cross-team-readonly.png|95215
+docs/screenshots/09-owner-cross-team-enabled.png|102390
+docs/screenshots/10-supervisor-duplicate-tab.png|42438
+docs/screenshots/11-decision-drawer-evidence.png|100688
+
+控制台错误|0

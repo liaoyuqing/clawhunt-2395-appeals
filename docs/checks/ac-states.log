@@ -1,0 +1,54 @@
+# 验收状态日志（生成时间 2026-12-08T15:34:19.660Z）
+# 命令：npm run verify（vitest run --reporter=json + scripts/ac-report.mjs）
+# 汇总：用例 41 个，通过 41 个，失败 0 个；AC1=2 AC2=5 AC3=3 AC4=8 范围=11 补充=12
+AC|检查项|用例|期望|实测|结果|证据文件
+范围|工作台外壳 顾问视角默认渲染我发起的列表|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|工作台外壳 切换主管视角后进入待裁决并保留两个 Tab|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|工作台外壳 主管视角可直接打开跨团队申诉的裁决抽屉|src/app/App.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+补充|countChars 按 Unicode 码点计数并忽略首尾空白|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+AC4|validateEvidence 19 字被拒绝、20 字通过（AC4 表单字数下限）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC2|validateOpinion 空意见与 9 字被拒绝、10 字通过（AC2 裁决意见下限）|src/domain/validation.test.ts|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
+AC4|checkAttachmentBatch 6 个文件超过 5 个上限时整批拒绝并给出提示（AC4）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|checkAttachmentBatch 单个 10MB 以上被拒绝，10MB 整通过（AC4 边界）|src/domain/validation.test.ts|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+补充|checkAttachmentBatch 非图片/PDF 类型被拒绝|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|checkAttachmentBatch 已有 4 个时再选 2 个仍触发上限提示|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|checkAttachmentBatch 合法文件被接受并保持顺序|src/domain/validation.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 证据不足 20 字时返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 附件超过 5 个或单个超过 10MB 返回 400|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 同一对线索重复提交返回 409|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+范围|mock 接口边界 提交成功后进入本人列表|src/api/mock/mockApi.test.ts|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 非本人或非待裁决的撤回请求被拒绝|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 主管裁决跨团队申诉被 403 拒绝，会所负责人可以裁决|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 裁决意见不足 10 字返回 400，重复裁决返回 409|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+补充|mock 接口边界 线索不存在返回 404|src/api/mock/mockApi.test.ts|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+范围|顾问视角 · 我发起的 列表展示企业名、发起时间、状态与裁决意见|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|顾问视角 · 我发起的 待裁决记录可撤回，撤回后状态变为已撤回且按钮消失|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|顾问视角 · 我发起的 已裁决记录不展示撤回入口|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|顾问视角 · 我发起的 带 matched_lead_id 进入时直接打开已预填的申诉表单|src/features/appeals/AdvisorView.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|发起申诉表单 带 matched_lead_id 进入时自动带出被撞企业与对方报备时间|src/features/appeals/AppealForm.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|发起申诉表单 证据说明不足 20 字时无法提交|src/features/appeals/AppealForm.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+范围|发起申诉表单 证据说明满 20 字后提交成功并回调|src/features/appeals/AppealForm.test.tsx|页面范围与接口边界用例|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 一次选择 6 个文件时阻止上传并提示上限|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 单个附件超过 10MB 时阻止上传并提示|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 类型不在图片/PDF 白名单时阻止上传|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 5 个 10MB 以内图片可以正常加入列表|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC4|AttachmentPicker（AC4：附件数量与大小限制） 已有 4 个时再选 2 个被拒绝，已有附件不受影响|src/features/appeals/AttachmentPicker.test.tsx|附件超过 5 个或单个超过 10MB 时阻止上传并提示|用例通过|PASS|docs/screenshots/
+AC1|裁决抽屉 · 报备时间高亮（AC1） 申诉方报备更早时高亮申诉方并标记先报备|src/features/appeals/DecisionDrawer.test.tsx|裁决抽屉中报备时间较早的一方带高亮与先报备标记|用例通过|PASS|docs/screenshots/
+AC1|裁决抽屉 · 报备时间高亮（AC1） 被撞方报备更早时高亮被撞方|src/features/appeals/DecisionDrawer.test.tsx|裁决抽屉中报备时间较早的一方带高亮与先报备标记|用例通过|PASS|docs/screenshots/
+AC2|裁决抽屉 · 维持原归属需意见（AC2） 不填意见点维持原归属时无法提交并提示|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
+AC2|裁决抽屉 · 维持原归属需意见（AC2） 意见只有 9 字时仍被拒绝|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
+AC2|裁决抽屉 · 维持原归属需意见（AC2） 填写 10 字以上意见后维持原归属可以提交|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
+AC2|裁决抽屉 · 维持原归属需意见（AC2） 判给申诉人同样需要 10 字以上意见|src/features/appeals/DecisionDrawer.test.tsx|维持原归属未填意见（或不足 10 字）时无法提交|用例通过|PASS|docs/screenshots/
+AC3|裁决抽屉 · 跨团队只读（AC3） 主管打开跨团队申诉时按钮禁用并提示需会所负责人裁决|src/features/appeals/DecisionDrawer.test.tsx|跨团队申诉在主管视角只读并提示需会所负责人裁决|用例通过|PASS|docs/screenshots/
+AC3|裁决抽屉 · 跨团队只读（AC3） 会所负责人对同一跨团队申诉可裁决|src/features/appeals/DecisionDrawer.test.tsx|跨团队申诉在主管视角只读并提示需会所负责人裁决|用例通过|PASS|docs/screenshots/
+AC3|裁决抽屉 · 跨团队只读（AC3） 同团队申诉在主管视角不出现只读提示|src/features/appeals/DecisionDrawer.test.tsx|跨团队申诉在主管视角只读并提示需会所负责人裁决|用例通过|PASS|docs/screenshots/
+补充|裁决抽屉 · 疑似重复抽查 抽查展示确认不同企业与合并线索两个操作|src/features/appeals/DecisionDrawer.test.tsx|校验、状态机与视图补充用例|用例通过|PASS|docs/screenshots/
+
+AC|截图证据|说明
+AC1|docs/screenshots/06-ac1-earlier-party-highlighted.png|AP-2401 申诉方 11-12 早于被撞方 11-13，高亮在先报备一方
+AC1|docs/screenshots/08-ac3-cross-team-readonly.png|AP-2402 被撞方 11-02 更早，高亮切换到被撞方
+AC2|docs/screenshots/07-ac2-opinion-required.png|点击维持原归属且意见为空，提示“裁决意见不少于 10 字，当前 0 字”
+AC3|docs/screenshots/08-ac3-cross-team-readonly.png|主管视角跨团队申诉，提示需会所负责人裁决，按钮禁用
+AC3|docs/screenshots/09-owner-cross-team-enabled.png|会所负责人视角下同一申诉可裁决
+AC4|docs/screenshots/03-ac4-attachment-over-limit.png|一次选择 6 个附件被阻止
+AC4|docs/screenshots/04-ac4-attachment-too-large.png|单个 10MB 以上 PDF 被阻止
