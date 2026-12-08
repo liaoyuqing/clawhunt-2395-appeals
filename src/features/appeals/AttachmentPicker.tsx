@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Button } from "tdesign-react";
 import type { Attachment } from "../../types";
 import { formatSize } from "../../domain/labels";
@@ -29,6 +29,16 @@ export function toAttachment(file: File): Attachment {
 export function AttachmentPicker({ value, onChange }: AttachmentPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  // 预览用的 blob: URL 只指向本机选中的文件，组件卸载时统一释放，避免长期占用与跨页面残留
+  const liveUrls = useRef<string[]>([]);
+
+  useEffect(() => {
+    const urls = liveUrls.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.length = 0;
+    };
+  }, []);
 
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -36,12 +46,21 @@ export function AttachmentPicker({ value, onChange }: AttachmentPickerProps) {
     const result = checkAttachmentBatch(value, incoming);
     setErrors(result.errors);
     if (result.accepted.length > 0) {
-      onChange([...value, ...result.accepted.map(toAttachment)]);
+      const added = result.accepted.map(toAttachment);
+      added.forEach((item) => {
+        if (item.previewUrl) liveUrls.current.push(item.previewUrl);
+      });
+      onChange([...value, ...added]);
     }
   };
 
   const remove = (id: string) => {
     setErrors([]);
+    const removed = value.find((item) => item.id === id);
+    if (removed?.previewUrl) {
+      URL.revokeObjectURL(removed.previewUrl);
+      liveUrls.current = liveUrls.current.filter((url) => url !== removed.previewUrl);
+    }
     onChange(value.filter((item) => item.id !== id));
   };
 

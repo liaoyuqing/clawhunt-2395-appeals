@@ -1,4 +1,4 @@
-# 截图与浏览器断言证据（生成时间 2026-12-08T17:15:23.217Z）
+# 截图与浏览器断言证据（生成时间 2026-12-08T17:49:58.839Z）
 # 视口 1440x900，Chromium headless
 AC|检查项|期望|实测|结果
 交付物|我发起的列表渲染|≥5 行且含裁决意见|6 行|PASS
@@ -18,11 +18,11 @@ docs/screenshots/02-advisor-form-autofill.png|61939
 docs/screenshots/03-ac4-attachment-over-limit.png|75081
 docs/screenshots/04-ac4-attachment-too-large.png|64306
 docs/screenshots/05-supervisor-pending-collisions.png|42562
-docs/screenshots/06-ac1-earlier-party-highlighted.png|56610
-docs/screenshots/07-ac2-opinion-required.png|103692
+docs/screenshots/06-ac1-earlier-party-highlighted.png|100688
+docs/screenshots/07-ac2-opinion-required.png|103690
 docs/screenshots/08-ac3-cross-team-readonly.png|106954
-docs/screenshots/09-owner-cross-team-enabled.png|120564
+docs/screenshots/09-owner-cross-team-enabled.png|102390
 docs/screenshots/10-supervisor-duplicate-tab.png|42438
-docs/screenshots/11-decision-drawer-evidence.png|116480
+docs/screenshots/11-decision-drawer-evidence.png|100688
 
 控制台错误|0

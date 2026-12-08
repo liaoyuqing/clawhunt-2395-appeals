@@ -44,7 +44,11 @@ if (!("IntersectionObserver" in globalThis)) {
   (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = IntersectionObserverStub;
 }
 
+let blobSeq = 0;
 if (!URL.createObjectURL) {
-  URL.createObjectURL = vi.fn(() => "blob:mock-preview");
+  URL.createObjectURL = vi.fn(() => `blob:mock-preview-${(blobSeq += 1)}`);
+}
+if (!URL.revokeObjectURL) {
+  URL.revokeObjectURL = vi.fn();
 }
 
